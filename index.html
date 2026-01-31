@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 新年快乐</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #000428 100%);
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            cursor: pointer;
+        }
+        
+        .content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+            pointer-events: none;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 48px;
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .msg {
+            font-size: 20px;
+            line-height: 1.8;
+            margin: 20px;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px;
+        }
+        
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .num {
+            font-size: 32px;
+            color: #ffd700;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .unit {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .hint {
+            margin-top: 30px;
+            color: rgba(255,255,255,0.6);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="content">
+    <h1>🎉 2026 🐎年快乐</h1>
+    <div class="msg">
+        愿新的一年，所有的美好都如约而至<br>
+        愿你眼里有光，心中有爱，兜里有钱
+		万事如意，天天开心，新的一年祝你越来越好！
+    </div>
+    <div class="countdown">
+        <div class="box"><span class="num" id="d">00</span><span class="unit">天</span></div>
+        <div class="box"><span class="num" id="h">00</span><span class="unit">时</span></div>
+        <div class="box"><span class="num" id="m">00</span><span class="unit">分</span></div>
+        <div class="box"><span class="num" id="s">00</span><span class="unit">秒</span></div>
+    </div>
+    <div class="hint">点击屏幕放烟花 🎆</div>
+</div>
+
+<script>
+// 倒计时
+function updateTime() {
+    var now = new Date();
+    var target = new Date('2026-01-01T00:00:00');
+    var diff = target - now;
+    
+    if (diff > 0) {
+        var days = Math.floor(diff / 86400000);
+        var hours = Math.floor((diff % 86400000) / 3600000);
+        var mins = Math.floor((diff % 3600000) / 60000);
+        var secs = Math.floor((diff % 60000) / 1000);
+        
+        document.getElementById('d').textContent = (days < 10 ? '0' : '') + days;
+        document.getElementById('h').textContent = (hours < 10 ? '0' : '') + hours;
+        document.getElementById('m').textContent = (mins < 10 ? '0' : '') + mins;
+        document.getElementById('s').textContent = (secs < 10 ? '0' : '') + secs;
+    }
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// 烟花系统
+var canvas = document.getElementById('canvas');
+var ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener('resize', function() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+var fireworks = [];
+
+// 粒子类
+function Particle(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+    var angle = Math.random() * Math.PI * 2;
+    var speed = Math.random() * 3 + 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.life = 100;
+    this.alpha = 1;
+}
+
+Particle.prototype.update = function() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.1;
+    this.life--;
+    this.alpha = this.life / 100;
+};
+
+Particle.prototype.draw = function() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+};
+
+// 创建烟花
+function createFirework(x, y) {
+    var colors = ['#ff0043', '#14fc56', '#1e90ff', '#ffd700', '#ff6600', '#ff00ff', '#00ffff'];
+    var color = colors[Math.floor(Math.random() * colors.length)];
+    
+    for (var i = 0; i < 30; i++) {
+        fireworks.push(new Particle(x, y, color));
+    }
+}
+
+// 动画循环
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    for (var i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update();
+        fireworks[i].draw();
+        if (fireworks[i].life <= 0) {
+            fireworks.splice(i, 1);
+        }
+    }
+    
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// 点击放烟花
+canvas.addEventListener('click', function(e) {
+    createFirework(e.clientX, e.clientY);
+});
+
+// 自动演示一个（确保能看到效果）
+setTimeout(function() {
+    createFirework(canvas.width / 2, canvas.height / 3);
+}, 500);
+
+</script>
+
+</body>
+</html>
